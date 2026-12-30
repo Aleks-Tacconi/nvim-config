@@ -79,7 +79,6 @@ return {
 				filetypes = { "html", "htmldjango" },
 			},
 			jsonls = {},
-			kotlin_lsp = {},
 			lemminx = {},
 			lua_ls = {
 				settings = {
@@ -135,6 +134,12 @@ return {
 			},
 			tsgo = { cmd = utils.tsgo_cmd },
 		}
+
+		if vim.fn.executable("intellij-server") == 1 then
+			servers.kotlin_lsp = {}
+		else
+			servers.kotlin_language_server = {}
+		end
 
 		for server, config in pairs(servers) do
 			vim.lsp.config(server, config)
