@@ -3,6 +3,7 @@ local M = {}
 local margin_ns = vim.api.nvim_create_namespace("notebook_active_cell_margin")
 local cell_query
 local active_cell_cache = {}
+local highlight_timers = {}
 local managed_jupyter_dir = vim.fn.stdpath("cache") .. "/notebook-jupyter"
 local host_py_info
 local reveal_timer
@@ -921,7 +922,28 @@ local function attach(event)
 			M.highlight(buf, false)
 		end,
 	})
-	vim.api.nvim_create_autocmd({ "TextChanged", "TextChangedI", "BufEnter" }, {
+	vim.api.nvim_create_autocmd({ "TextChanged", "TextChangedI" }, {
+		group = group,
+		buffer = buf,
+		callback = function()
+			local timer = highlight_timers[buf]
+			if not timer or timer:is_closing() then
+				timer = vim.uv.new_timer()
+				highlight_timers[buf] = timer
+			end
+			timer:stop()
+			timer:start(
+				60,
+				0,
+				vim.schedule_wrap(function()
+					if vim.api.nvim_buf_is_valid(buf) then
+						M.highlight(buf, true)
+					end
+				end)
+			)
+		end,
+	})
+	vim.api.nvim_create_autocmd("BufEnter", {
 		group = group,
 		buffer = buf,
 		callback = function()
@@ -932,6 +954,12 @@ local function attach(event)
 		group = group,
 		buffer = buf,
 		callback = function()
+			local timer = highlight_timers[buf]
+			if timer and not timer:is_closing() then
+				timer:stop()
+				timer:close()
+			end
+			highlight_timers[buf] = nil
 			active_cell_cache[buf] = nil
 		end,
 	})
