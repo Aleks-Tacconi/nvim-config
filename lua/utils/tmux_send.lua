@@ -117,14 +117,14 @@ local function is_shell_cmd(cmd)
 	return SHELL_COMMANDS[(cmd or ""):lower()] == true
 end
 
----Find a pinned pane only if it still exists and still runs a non-shell command.
+---Find a pinned pane only if it still exists and matches its pinned command.
 local function find_valid_pinned(panes, pinned)
 	if type(pinned) ~= "table" or not pinned.id or pinned.id == "" then
 		return nil
 	end
 	for _, p in ipairs(panes) do
 		if p.id == pinned.id then
-			if is_shell_cmd(p.cmd) then
+			if is_shell_cmd(p.cmd) and not pinned.allow_shell then
 				vim.notify(
 					"Pinned pane " .. p.id .. " is now a shell (" .. p.cmd .. "); refusing to paste",
 					vim.log.levels.WARN,
@@ -188,7 +188,7 @@ local function with_target_pane(cb)
 	if #panes == 1 then
 		if is_shell_cmd(panes[1].cmd) then
 			vim.notify(
-				"Refusing to auto-paste into shell pane (" .. panes[1].cmd .. ")",
+				"Refusing to auto-paste into shell pane (" .. panes[1].cmd .. "); pin with <leader>ip to allow",
 				vim.log.levels.WARN,
 				{ title = "Tmux Send" }
 			)
@@ -209,7 +209,7 @@ local function with_target_pane(cb)
 		end
 		if is_shell_cmd(choice.cmd) then
 			vim.notify(
-				"Refusing to paste into shell pane (" .. choice.cmd .. ")",
+				"Refusing to paste into shell pane (" .. choice.cmd .. "); pin with <leader>ip to allow",
 				vim.log.levels.WARN,
 				{ title = "Tmux Send" }
 			)
@@ -240,16 +240,10 @@ function M.pick_pane()
 		if not choice then
 			return
 		end
-		if is_shell_cmd(choice.cmd) then
-			vim.notify(
-				"Refusing to pin shell pane (" .. choice.cmd .. ")",
-				vim.log.levels.WARN,
-				{ title = "Tmux Send" }
-			)
-			return
-		end
-		vim.g.agent_tmux_pane = { id = choice.id, cmd = choice.cmd }
-		vim.notify("Pinned agent pane " .. choice.id .. " (" .. choice.cmd .. ")", vim.log.levels.INFO, {
+		local allow_shell = is_shell_cmd(choice.cmd)
+		vim.g.agent_tmux_pane = { id = choice.id, cmd = choice.cmd, allow_shell = allow_shell }
+		local label = allow_shell and "Pinned shell pane " or "Pinned agent pane "
+		vim.notify(label .. choice.id .. " (" .. choice.cmd .. ")", vim.log.levels.INFO, {
 			title = "Tmux Send",
 		})
 	end)
