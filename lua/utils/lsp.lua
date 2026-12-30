@@ -121,6 +121,10 @@ end
 
 ---Locate the Quickshell QML module directory in `/nix/store` once on demand.
 local function quickshell_qml_path()
+	local env_paths = (vim.env.QML_IMPORT_PATH or "") .. ":" .. (vim.env.QML2_IMPORT_PATH or "")
+	if env_paths:find("quickshell", 1, true) then
+		return nil
+	end
 	if _quickshell_path == nil then
 		local matches = vim.fn.glob("/nix/store/*quickshell-wrapped-*/lib/qt-6/qml", true, true)
 		_quickshell_path = matches[1] or false
