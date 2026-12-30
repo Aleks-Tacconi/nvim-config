@@ -87,6 +87,7 @@ Optional but useful:
 - `:DeltaMenu` selects a changed file through Snacks; `:DeltaMenu!` opens the quickfix review workflow.
 - `:Delta .` reviews changes across the current directory.
 - In a diff, `Tab`/`Shift-Tab` move between hunks and `q`/`Esc` return to the source file.
+- Gitsigns hunks: `]c`/`[c` navigate hunks, `<leader>gp` previews, `<leader>gs` stages, `<leader>gr` resets, and `<leader>gq` loads all hunks into the quickfix list.
 
 ## Agent integration
 
