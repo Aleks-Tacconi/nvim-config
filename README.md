@@ -76,7 +76,7 @@ Optional but useful:
 - Completion uses `Ctrl-J`/`Ctrl-K` to select, `Ctrl-Y` to accept, and `Ctrl-E` to cancel.
 - `Tab`/`Shift-Tab` move between snippet placeholders.
 - Search uses Snacks Picker: `<leader>sf` for files, `<leader>sg` for grep, and `<leader>sd` for diagnostics.
-- `gr` finds LSP references, `gi` finds implementations, and `z=` opens spelling suggestions.
+- `grr` finds LSP references, `gi` finds implementations, and `z=` opens spelling suggestions.
 - Use native `Ctrl-W` commands to move between windows.
 - Swap files and write backups are disabled; persistent undo is enabled.
 - Plugins are managed with lazy.nvim; Treesitter uses its current `main` API.
