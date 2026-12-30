@@ -1,1 +1,1 @@
-return { "akinsho/git-conflict.nvim", version = "*", event = "BufReadPre", config = true }
+return { "akinsho/git-conflict.nvim", version = "*", event = "BufReadPost", config = true }

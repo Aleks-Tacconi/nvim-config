@@ -1,6 +1,6 @@
 return {
 	"lewis6991/gitsigns.nvim",
-	event = "BufReadPre",
+	event = { "BufReadPost", "BufNewFile" },
 	opts = {
 		signs = {
 			add = { text = "+" },
