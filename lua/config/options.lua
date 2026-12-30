@@ -27,7 +27,7 @@ vim.o.shiftwidth = 4
 vim.o.tabstop = 4
 vim.o.termguicolors = true
 vim.o.winborder = "single"
-vim.o.spellfile = vim.fn.expand("~/.config/nvim/spell/en.utf-8.add")
+vim.o.spellfile = vim.fn.stdpath("state") .. "/spell/en.utf-8.add"
 vim.o.colorcolumn = "100"
 
 vim.schedule(function()
