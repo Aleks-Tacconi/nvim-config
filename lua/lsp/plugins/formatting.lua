@@ -29,6 +29,7 @@ return {
 				css = { "prettier" },
 				scss = { "prettier" },
 				less = { "prettier" },
+				gdscript = { "gdformat" },
 				go = { "gofmt" },
 				html = { "prettier" },
 				htmldjango = { "prettier" },

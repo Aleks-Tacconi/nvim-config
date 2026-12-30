@@ -12,6 +12,7 @@ return {
 			scss = { "stylelint" },
 			less = { "stylelint" },
 			dockerfile = { "hadolint" },
+			gdscript = { "gdlint" },
 			go = { "golangcilint" },
 			html = { "htmlhint" },
 			htmldjango = { "htmlhint" },
