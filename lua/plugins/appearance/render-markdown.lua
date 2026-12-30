@@ -14,17 +14,20 @@ end
 
 return {
 	"MeanderingProgrammer/render-markdown.nvim",
-	lazy = false,
+	ft = { "markdown" },
+	event = { "BufReadCmd *.ipynb" },
 	dependencies = { "nvim-treesitter/nvim-treesitter", "nvim-tree/nvim-web-devicons" },
 	init = function()
 		set_notebook_highlights()
 		vim.api.nvim_create_autocmd("ColorScheme", {
+			group = vim.api.nvim_create_augroup("render-markdown-highlights", { clear = true }),
 			callback = set_notebook_highlights,
 		})
 	end,
 	---@module 'render-markdown'
 	---@type render.md.UserConfig
 	opts = {
+		-- Keep unlimited so .ipynb files with large base64 outputs still render.
 		max_file_size = math.huge,
 		anti_conceal = {
 			enabled = true,

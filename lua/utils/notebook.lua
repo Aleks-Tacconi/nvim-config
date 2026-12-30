@@ -291,6 +291,7 @@ function M.read_buf(buf, path)
 	vim.bo[buf].modified = false
 	vim.bo[buf].fileencoding = "utf-8"
 	vim.bo[buf].filetype = "markdown"
+	pcall(require, "render-markdown")
 end
 
 ---Write buffer `buf` back to its `.ipynb` JSON file on disk without calling `jupytext`.
