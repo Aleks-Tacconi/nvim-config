@@ -2,7 +2,10 @@
 
 ---Ensure `<Esc>` and `q` exit DeltaView even when the cursor is on a removed line or header.
 local function patch_exit_strategy()
-	local view = require("deltaview.view")
+	local ok, view = pcall(require, "deltaview.view")
+	if not ok or type(view) ~= "table" or type(view.get_delta_buffer_cursor_exit_strategy) ~= "function" then
+		return
+	end
 	if view._patched_exit then
 		return
 	end
@@ -11,12 +14,18 @@ local function patch_exit_strategy()
 	local orig = view.get_delta_buffer_cursor_exit_strategy
 	view.get_delta_buffer_cursor_exit_strategy = function(bufnr, winnr, alternative_bufnr)
 		local strategy = orig(bufnr, winnr, alternative_bufnr)
+		if type(strategy) ~= "function" then
+			return strategy
+		end
 		return function()
 			if view.cursor_placement ~= nil then
 				return strategy()
 			end
 
-			local diff_set = vim.b[bufnr].delta_diff_data_set or {}
+			local diff_set = vim.b[bufnr].delta_diff_data_set
+			if type(diff_set) ~= "table" then
+				return strategy()
+			end
 			local cur_row = vim.api.nvim_win_get_cursor(0)[1]
 			local best, best_dist
 
