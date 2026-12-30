@@ -1,6 +1,6 @@
 return {
     "windwp/nvim-ts-autotag",
-    event = "InsertEnter",
+    ft = { "html", "htmldjango", "xml", "javascriptreact", "typescriptreact", "markdown" },
     config = function()
         require("nvim-ts-autotag").setup({
             opts = {
