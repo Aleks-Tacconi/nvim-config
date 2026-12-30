@@ -128,7 +128,11 @@ return {
 					},
 				},
 			},
-			tailwindcss = {},
+			tailwindcss = {
+				filetypes = vim.tbl_filter(function(ft)
+					return ft ~= "markdown"
+				end, vim.lsp.config.tailwindcss.filetypes or {}),
+			},
 			tsgo = { cmd = utils.tsgo_cmd },
 		}
 
