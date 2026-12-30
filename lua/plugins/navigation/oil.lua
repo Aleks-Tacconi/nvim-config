@@ -1,11 +1,24 @@
 ---Configure Oil directory navigation.
 local always_hidden = {
 	[".DS_Store"] = true,
+	[".cache"] = true,
+	[".eslintcache"] = true,
 	[".git"] = true,
 	[".mypy_cache"] = true,
+	[".nyc_output"] = true,
+	[".prettiercache"] = true,
 	[".pytest_cache"] = true,
+	[".rollup.cache"] = true,
 	[".ruff_cache"] = true,
+	[".stylelintcache"] = true,
+	[".turbo"] = true,
+	[".vite"] = true,
 	["__pycache__"] = true,
+	["build"] = true,
+	["coverage"] = true,
+	["dist"] = true,
+	["dist-ssr"] = true,
+	["node_modules"] = true,
 }
 
 return {
@@ -25,7 +38,9 @@ return {
 		view_options = {
 			show_hidden = true,
 			is_always_hidden = function(name, _)
-				return always_hidden[name] or name:match("%.pyc$") ~= nil
+				return always_hidden[name]
+					or name:match("%.pyc$") ~= nil
+					or name:match("%.tsbuildinfo$") ~= nil
 			end,
 		},
 	},
