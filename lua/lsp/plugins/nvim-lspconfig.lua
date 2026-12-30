@@ -1,7 +1,6 @@
 ---Configure diagnostics, LSP keymaps, and native language servers.
 return {
 	"neovim/nvim-lspconfig",
-	dependencies = { "saghen/blink.cmp" },
 	event = { "BufReadPre", "BufNewFile" },
 	config = function()
 		local utils = require("utils.lsp")
@@ -25,8 +24,34 @@ return {
 			},
 		})
 
+		local lsp_capabilities = vim.tbl_deep_extend("force", vim.lsp.protocol.make_client_capabilities(), {
+			textDocument = {
+				completion = {
+					completionItem = {
+						commitCharactersSupport = false,
+						deprecatedSupport = true,
+						documentationFormat = { "markdown", "plaintext" },
+						insertReplaceSupport = true,
+						insertTextModeSupport = { valueSet = { 1 } },
+						labelDetailsSupport = true,
+						preselectSupport = false,
+						resolveSupport = {
+							properties = { "documentation", "detail", "additionalTextEdits", "command", "data" },
+						},
+						snippetSupport = true,
+						tagSupport = { valueSet = { 1 } },
+					},
+					completionList = {
+						itemDefaults = { "commitCharacters", "editRange", "insertTextFormat", "insertTextMode", "data" },
+					},
+					contextSupport = true,
+					insertTextMode = 1,
+				},
+			},
+		})
+
 		vim.lsp.config("*", {
-			capabilities = require("blink.cmp").get_lsp_capabilities(),
+			capabilities = lsp_capabilities,
 		})
 
 		vim.api.nvim_create_autocmd("LspAttach", {
