@@ -18,6 +18,15 @@ vim.api.nvim_create_autocmd("FileType", {
 	end,
 })
 
+vim.api.nvim_create_autocmd("FileType", {
+	group = group,
+	pattern = { "css", "scss", "less", "html", "htmldjango", "nix", "markdown", "lisp", "clojure" },
+	desc = "Treat hyphens as part of words in languages where they appear in identifiers",
+	callback = function()
+		vim.opt_local.iskeyword:append("-")
+	end,
+})
+
 local two_space_ft = {
 	"c",
 	"cpp",

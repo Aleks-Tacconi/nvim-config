@@ -34,5 +34,4 @@ vim.schedule(function()
 	vim.o.clipboard = "unnamedplus"
 end)
 
-vim.opt.iskeyword:append("-")
 vim.opt.fillchars:append({ eob = " " })
