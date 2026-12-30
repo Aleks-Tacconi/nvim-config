@@ -54,6 +54,32 @@ map("v", "p", '"_dP', "Paste without yanking")
 
 map("n", "<C-l>", ":cnext<CR>", "Next quickfix item")
 map("n", "<C-h>", ":cprev<CR>", "Previous quickfix item")
+
+---Move across Neovim splits first, then fall back to the adjacent Tmux pane.
+local function navigate_pane(dir, tmux_flag)
+	local mode = vim.api.nvim_get_mode().mode
+	if mode == "t" then
+		vim.cmd("stopinsert")
+	end
+	local cur_win = vim.api.nvim_get_current_win()
+	vim.cmd.wincmd(dir)
+	if vim.api.nvim_get_current_win() == cur_win and vim.env.TMUX then
+		vim.system({ "tmux", "select-pane", tmux_flag })
+	end
+end
+
+for _, nav in ipairs({
+	{ key = "<C-M-h>", dir = "h", flag = "-L", label = "left" },
+	{ key = "<C-M-j>", dir = "j", flag = "-D", label = "down" },
+	{ key = "<C-M-k>", dir = "k", flag = "-U", label = "up" },
+	{ key = "<C-M-l>", dir = "l", flag = "-R", label = "right" },
+}) do
+	map({ "n", "x", "i", "t" }, nav.key, function()
+		vim.schedule(function()
+			navigate_pane(nav.dir, nav.flag)
+		end)
+	end, "Navigate pane " .. nav.label)
+end
 map("n", "<leader>u", function()
 	vim.cmd.packadd("nvim.undotree")
 	vim.cmd.Undotree()
