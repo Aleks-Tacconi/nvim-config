@@ -30,10 +30,12 @@ map("n", "<leader>tl", function()
 end, "Toggle diagnostics")
 
 map("n", "<leader>p", function()
-	vim.diagnostic.open_float({
-		source = "if_many",
-	})
-end, "Line diagnostics")
+	if not require("utils.nvim_mcp").open_note_float() then
+		vim.diagnostic.open_float({
+			source = "if_many",
+		})
+	end
+end, "Line notes or diagnostics")
 
 map("i", "<C-H>", "<C-W>", "Delete previous word")
 map("i", "<C-BS>", "<C-W>", "Delete previous word")
@@ -68,3 +70,16 @@ for i = 1, 8 do
 		require("utils.harpoon").select(i)
 	end, "Harpoon file " .. i)
 end
+
+map("n", "<leader>if", function()
+	require("utils.nvim_mcp").toggle_follow()
+end, "Toggle agent Follow Mode")
+map("n", "<leader>iF", function()
+	require("utils.nvim_mcp").toggle_follow_diff()
+end, "Toggle agent Follow Mode diff view")
+map("n", "<leader>in", function()
+	require("utils.nvim_mcp").toggle_annotations()
+end, "Toggle agent inline notes")
+map("n", "<leader>ix", function()
+	require("utils.nvim_mcp").clear_annotations()
+end, "Clear agent inline notes")

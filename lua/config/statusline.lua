@@ -58,6 +58,7 @@ local function set_highlights()
 	vim.api.nvim_set_hl(0, "StatusLineMode", { fg = "#c4a7e7", bg = "NONE" })
 	vim.api.nvim_set_hl(0, "StatusLineMuted", { fg = "#6e6a86", bg = "NONE" })
 	vim.api.nvim_set_hl(0, "StatusLineFile", { fg = "#e0def4", bg = "NONE" })
+	vim.api.nvim_set_hl(0, "StatusLineAgent", { fg = "#f6c177", bg = "NONE" })
 end
 
 ---Read the branch or short commit hash from `.git/HEAD` for `root`.
@@ -160,6 +161,20 @@ local function file_section()
 	return "%#StatusLineFile# " .. escape(name) .. suffix .. " "
 end
 
+---Format the Follow Mode status.
+local function agent_section()
+	local ok, mcp = pcall(require, "utils.nvim_mcp")
+	if not ok then
+		return ""
+	end
+	local status, active = mcp.status()
+	if status == "" then
+		return ""
+	end
+	local hl = active and "StatusLineAgent" or "StatusLineMuted"
+	return "%#" .. hl .. "# " .. escape(status) .. " "
+end
+
 ---Format the notebook kernel status when viewing an `.ipynb` buffer.
 local function notebook_section()
 	if not vim.api.nvim_buf_get_name(0):match("%.ipynb$") then
@@ -220,6 +235,7 @@ function M.render()
 		diff_section(),
 		file_section(),
 		"%#StatusLine#%=",
+		agent_section(),
 		notebook_section(),
 		filetype_section(),
 		position_section(),

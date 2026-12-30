@@ -88,6 +88,12 @@ Optional but useful:
 - `:Delta .` reviews changes across the current directory.
 - In a diff, `Tab`/`Shift-Tab` move between hunks and `q`/`Esc` return to the source file.
 
+## Agent integration
+
+- `<leader>if` / `:AgentFollow` toggles Follow Mode (auto-jumps to edited lines when not editing or modified).
+- `<leader>iF` / `:AgentFollowDiff` toggles opening `DeltaView` when Follow Mode detects a change.
+- `<leader>in` / `:AgentAnnotationsToggle` shows or hides inline agent notes; `<leader>ix` / `:AgentAnnotationsClear` clears them.
+
 ## Notebooks
 
 Open `.ipynb` files directly or use `:NewNotebook name`. Results and plots appear

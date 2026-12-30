@@ -31,4 +31,5 @@ require("lazy").setup({
 	{ import = "plugins.appearance" },
 })
 require("config.statusline").setup()
+require("utils.nvim_mcp").setup()
 require("config.keymaps")

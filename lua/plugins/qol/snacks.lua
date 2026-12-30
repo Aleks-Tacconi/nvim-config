@@ -32,6 +32,13 @@ return {
 			end,
 			desc = "Search diagnostics",
 		},
+		{
+			"<leader>sa",
+			function()
+				require("utils.nvim_mcp").pick_annotations()
+			end,
+			desc = "Search agent notes",
+		},
 	},
 	opts = {
 		bigfile = { enabled = true },
