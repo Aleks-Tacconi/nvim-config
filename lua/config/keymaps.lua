@@ -71,6 +71,18 @@ for i = 1, 8 do
 	end, "Harpoon file " .. i)
 end
 
+map({ "n", "x" }, "<leader>is", function()
+	require("utils.tmux_send").send_location()
+end, "Send file:line to agent")
+map("x", "<leader>ic", function()
+	require("utils.tmux_send").send_selection()
+end, "Send selected code to agent")
+map("n", "<leader>id", function()
+	require("utils.tmux_send").send_diagnostics()
+end, "Send line diagnostics to agent")
+map("n", "<leader>ip", function()
+	require("utils.tmux_send").pick_pane()
+end, "Pin agent Tmux pane")
 map("n", "<leader>if", function()
 	require("utils.nvim_mcp").toggle_follow()
 end, "Toggle agent Follow Mode")

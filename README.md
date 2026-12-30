@@ -90,6 +90,10 @@ Optional but useful:
 
 ## Agent integration
 
+- `<leader>is` (normal/visual) sends `path:line` or `path:start-end` to the side Tmux pane.
+- `<leader>ic` (visual) sends the selected code block to the side Tmux pane.
+- `<leader>id` sends diagnostics on the current line to the side Tmux pane.
+- `<leader>ip` selects and pins the target agent Tmux pane.
 - `<leader>if` / `:AgentFollow` toggles Follow Mode (auto-jumps to edited lines when not editing or modified).
 - `<leader>iF` / `:AgentFollowDiff` toggles opening `DeltaView` when Follow Mode detects a change.
 - `<leader>in` / `:AgentAnnotationsToggle` shows or hides inline agent notes; `<leader>ix` / `:AgentAnnotationsClear` clears them.
