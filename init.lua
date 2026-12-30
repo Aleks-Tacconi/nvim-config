@@ -1,4 +1,8 @@
 ---Bootstrap plugins and load the editor configuration.
+if vim.loader then
+	vim.loader.enable()
+end
+
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
 
 if not vim.uv.fs_stat(lazypath) then
