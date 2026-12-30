@@ -16,16 +16,19 @@ local function molten_virt_line_count(buf, row)
   return count
 end
 
----Return true when Neovim is outside tmux or inside the currently active tmux window and pane.
-local function is_tmux_pane_visible()
+---Check asynchronously whether Neovim is outside tmux or in the active tmux window and pane.
+local function check_tmux_pane_visible(cb)
   if not vim.env.TMUX or not vim.env.TMUX_PANE then
-    return true
+    cb(true)
+    return
   end
-  local res = vim.system(
+  vim.system(
     { "tmux", "display-message", "-p", "-t", vim.env.TMUX_PANE, "#{window_active} #{pane_active}" },
-    { text = true }
-  ):wait()
-  return res.code == 0 and vim.trim(res.stdout or "") == "1 1"
+    { text = true },
+    vim.schedule_wrap(function(res)
+      cb(res.code == 0 and vim.trim(res.stdout or "") == "1 1")
+    end)
+  )
 end
 
 ---Wrap `image.from_file` so Molten virtual plots sit below virtual text without double-padding.
@@ -73,30 +76,35 @@ local function setup_tmux_visibility(image, state)
   vim.api.nvim_create_autocmd("FocusLost", {
     group = group,
     callback = function()
-      if not is_tmux_pane_visible() then
-        state.visible = false
-        for _, img in ipairs(image.get_images()) do
-          if img.is_rendered then
-            state.hidden[img.id] = img
-            img:clear(true)
+      check_tmux_pane_visible(function(visible)
+        if not visible then
+          state.visible = false
+          for _, img in ipairs(image.get_images()) do
+            if img.is_rendered then
+              state.hidden[img.id] = img
+              img:clear(true)
+            end
           end
         end
-      end
+      end)
     end,
   })
   vim.api.nvim_create_autocmd("FocusGained", {
     group = group,
     callback = function()
-      if not state.visible and is_tmux_pane_visible() then
-        state.visible = true
-        local to_restore = state.hidden
-        state.hidden = {}
-        vim.schedule(function()
+      if state.visible then
+        return
+      end
+      check_tmux_pane_visible(function(visible)
+        if not state.visible and visible then
+          state.visible = true
+          local to_restore = state.hidden
+          state.hidden = {}
           for _, img in pairs(to_restore) do
             img:render()
           end
-        end)
-      end
+        end
+      end)
     end,
   })
 end
