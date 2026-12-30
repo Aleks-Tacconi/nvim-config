@@ -84,7 +84,7 @@ Optional but useful:
 ## Git review
 
 - `:DeltaView` or `<leader>v` opens a unified diff of the current file against HEAD (or the last selected ref).
-- `:DeltaMenu` selects a changed file through Snacks; `:DeltaMenu!` opens the quickfix review workflow.
+- `:DeltaMenu` or `<leader>gm` selects a changed file through Snacks; `:DeltaMenu!` or `<leader>V` opens the quickfix review workflow.
 - `:Delta .` reviews changes across the current directory.
 - In a diff, `Tab`/`Shift-Tab` move between hunks and `q`/`Esc` return to the source file.
 - Gitsigns hunks: `]c`/`[c` navigate hunks, `<leader>gp` previews, `<leader>gs` stages, `<leader>gr` resets, and `<leader>gq` loads all hunks into the quickfix list.

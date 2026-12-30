@@ -58,7 +58,22 @@ return {
 	"kokusenz/deltaview.nvim",
 	cmd = { "DeltaView", "DeltaMenu", "Delta" },
 	keys = {
-		{ "<leader>v", "<cmd>DeltaView<cr>", desc = "View file diff" },
+		{
+			"<leader>v",
+			function()
+				if vim.b.delta_diff_data_set ~= nil then
+					local q_map = vim.fn.maparg("q", "n", false, true)
+					if q_map and type(q_map.callback) == "function" then
+						q_map.callback()
+						return
+					end
+				end
+				vim.cmd("DeltaView")
+			end,
+			desc = "Toggle file diff",
+		},
+		{ "<leader>V", "<cmd>DeltaMenu!<cr>", desc = "Review all diffs (quickfix)" },
+		{ "<leader>gm", "<cmd>DeltaMenu<cr>", desc = "Diff changed file" },
 	},
 	opts = {
 		fzf_picker = "ui_select",
@@ -66,6 +81,8 @@ return {
 			dv_toggle_keybind = "",
 			dm_toggle_keybind = "",
 			d_toggle_keybind = "",
+			next_diff = "",
+			prev_diff = "",
 		},
 	},
 	config = function(_, opts)
