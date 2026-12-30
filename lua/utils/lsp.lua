@@ -86,6 +86,20 @@ function M.tsgo_cmd(dispatchers, config)
 		end
 	end
 
+	if vim.fn.executable("tsgo") == 1 then
+		return vim.lsp.rpc.start({ "tsgo", "--lsp", "--stdio" }, dispatchers, rpc_opts)
+	end
+
+	local global_tsc = vim.fn.exepath("tsc")
+	if global_tsc ~= "" then
+		local resolved_dir = vim.fs.dirname(vim.fn.resolve(global_tsc))
+		local has_tsserver = vim.uv.fs_stat(vim.fs.joinpath(resolved_dir, "../lib/tsserver.js"))
+			or vim.uv.fs_stat(vim.fs.joinpath(resolved_dir, "tsserver.js"))
+		if not has_tsserver then
+			return vim.lsp.rpc.start({ global_tsc, "--lsp", "--stdio" }, dispatchers, rpc_opts)
+		end
+	end
+
 	return vim.lsp.rpc.start({ "tsgo", "--lsp", "--stdio" }, dispatchers, rpc_opts)
 end
 
