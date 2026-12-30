@@ -78,3 +78,21 @@ vim.api.nvim_create_autocmd({ "BufLeave", "FocusLost", "InsertEnter", "CmdlineEn
 		end
 	end,
 })
+
+vim.api.nvim_create_autocmd({ "FocusGained", "BufEnter", "CursorHold", "TermClose" }, {
+	group = group,
+	desc = "Reload buffers when files change on disk",
+	callback = function()
+		if vim.fn.mode() ~= "c" and vim.bo.buftype == "" then
+			vim.cmd("checktime")
+		end
+	end,
+})
+
+vim.api.nvim_create_autocmd("FileChangedShellPost", {
+	group = group,
+	desc = "Notify when a buffer reloads from disk",
+	callback = function()
+		vim.notify("File reloaded from disk", vim.log.levels.INFO)
+	end,
+})
