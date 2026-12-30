@@ -2,6 +2,8 @@
 local M = {}
 
 local head_cache = {}
+local icon_cache = {}
+local devicons, devicons_checked = nil, false
 
 local MODE_NAMES = {
 	["n"] = "NORMAL",
@@ -173,17 +175,29 @@ local function filetype_section()
 	if ft == "" then
 		return ""
 	end
-	local ok, devicons = pcall(require, "nvim-web-devicons")
+	local filename = vim.fn.expand("%:t")
+	local cache_key = filename .. "\0" .. ft
+	local cached = icon_cache[cache_key]
+	if cached then
+		return cached
+	end
+	if not devicons_checked then
+		devicons_checked = true
+		local ok, mod = pcall(require, "nvim-web-devicons")
+		devicons = ok and mod or nil
+	end
 	local icon, icon_hl
-	if ok then
-		icon, icon_hl = devicons.get_icon(vim.fn.expand("%:t"))
+	if devicons then
+		icon, icon_hl = devicons.get_icon(filename)
 		if not icon then
 			icon, icon_hl = devicons.get_icon_by_filetype(ft)
 		end
 	end
 	icon = icon or ""
 	icon_hl = icon_hl or "DevIconDefault"
-	return " %#" .. icon_hl .. "#" .. icon .. " %#StatusLineMuted#" .. escape(ft) .. " "
+	local rendered = " %#" .. icon_hl .. "#" .. icon .. " %#StatusLineMuted#" .. escape(ft) .. " "
+	icon_cache[cache_key] = rendered
+	return rendered
 end
 
 ---Format the buffer encoding and `line:column` cursor position.
@@ -218,9 +232,12 @@ function M.setup()
 	local group = vim.api.nvim_create_augroup("native-statusline", { clear = true })
 	vim.api.nvim_create_autocmd("ColorScheme", {
 		group = group,
-		callback = set_highlights,
+		callback = function()
+			icon_cache = {}
+			set_highlights()
+		end,
 	})
-	vim.api.nvim_create_autocmd({ "BufEnter", "DirChanged", "FocusGained" }, {
+	vim.api.nvim_create_autocmd({ "DirChanged", "FocusGained" }, {
 		group = group,
 		callback = function()
 			head_cache = {}
